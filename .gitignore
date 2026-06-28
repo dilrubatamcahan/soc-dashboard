@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pyo
+data/logs/
+data/alerts.json
+data/tickets.json
+.env
