@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}SOC Dashboard — Ana Sayfa{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Güvenlik Operasyon Merkezi</h1>
+    <button class="btn btn-primary" onclick="generateOne()">+ Manuel Senaryo Üret</button>
+</div>
+
+<!-- Özet Kartları -->
+<div class="cards">
+    <div class="card card-critical">
+        <div class="card-value">{{ stats.critical }}</div>
+        <div class="card-label">CRITICAL</div>
+    </div>
+    <div class="card card-high">
+        <div class="card-value">{{ stats.high }}</div>
+        <div class="card-label">HIGH</div>
+    </div>
+    <div class="card card-medium">
+        <div class="card-value">{{ stats.medium }}</div>
+        <div class="card-label">MEDIUM</div>
+    </div>
+    <div class="card card-low">
+        <div class="card-value">{{ stats.low }}</div>
+        <div class="card-label">LOW</div>
+    </div>
+    <div class="card card-total">
+        <div class="card-value">{{ stats.total }}</div>
+        <div class="card-label">TOPLAM ALERT</div>
+    </div>
+    <div class="card card-open">
+        <div class="card-value">{{ stats.open }}</div>
+        <div class="card-label">AÇIK</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <!-- Son Alertler -->
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Son Alertler</h2>
+            <a href="{{ url_for('alerts_page') }}" class="btn btn-sm">Tümünü Gör</a>
+        </div>
+        <table class="table">
+            <thead>
+                <tr><th>Zaman</th><th>Tür</th><th>Önem</th><th>IP</th></tr>
+            </thead>
+            <tbody>
+            {% for alert in stats.recent_alerts %}
+                <tr>
+                    <td class="mono">{{ alert.timestamp[11:19] }}</td>
+                    <td>{{ alert.type }}</td>
+                    <td><span class="badge badge-{{ alert.severity|lower }}">{{ alert.severity }}</span></td>
+                    <td class="mono">{{ alert.source_ip }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="empty">Alert bulunamadı</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Saldırı Tipi Dağılımı -->
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Saldırı Tipi Dağılımı</h2>
+        </div>
+        <div id="chart-container">
+            {% for atype, count in stats.by_type.items() %}
+            <div class="bar-row">
+                <span class="bar-label">{{ atype }}</span>
+                <div class="bar-track">
+                    <div class="bar-fill" style="width: {{ [count * 10, 100]|min }}%"></div>
+                </div>
+                <span class="bar-count">{{ count }}</span>
+            </div>
+            {% else %}
+            <p class="empty">Veri yok</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- En Çok Alert Üreten IP'ler -->
+<div class="panel">
+    <div class="panel-header">
+        <h2>En Çok Alert Üreten IP'ler</h2>
+    </div>
+    <div class="ip-grid">
+        {% for ip, count in stats.top_ips %}
+        <div class="ip-card">
+            <div class="ip-addr">{{ ip }}</div>
+            <div class="ip-count">{{ count }} alert</div>
+        </div>
+        {% else %}
+        <p class="empty">Veri yok</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Her 10 saniyede otomatik yenile
+setTimeout(() => location.reload(), 10000);
+</script>
+{% endblock %}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SOC Dashboard{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="shield">🛡️</span>
+        <strong>SOC Dashboard</strong>
+    </div>
+    <div class="nav-links">
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('alerts_page') }}" class="{% if request.endpoint == 'alerts_page' %}active{% endif %}">Alertler</a>
+        <a href="{{ url_for('tickets_page') }}" class="{% if request.endpoint == 'tickets_page' %}active{% endif %}">Ticketlar</a>
+        <a href="{{ url_for('about') }}" class="{% if request.endpoint == 'about' %}active{% endif %}">Hakkında</a>
+    </div>
+    <div class="nav-status">
+        <span id="generator-status" class="status-dot stopped"></span>
+        <button id="toggle-generator" onclick="toggleGenerator()">Başlat</button>
+    </div>
+</nav>
+
+<main class="container">
+    {% block content %}{% endblock %}
+</main>
+
+<script>
+let generatorRunning = false;
+
+function toggleGenerator() {
+    const endpoint = generatorRunning ? '/api/generator/stop' : '/api/generator/start';
+    fetch(endpoint, { method: 'POST' })
+        .then(r => r.json())
+        .then(data => {
+            generatorRunning = data.status === 'running';
+            updateGeneratorUI();
+        });
+}
+
+function updateGeneratorUI() {
+    const dot = document.getElementById('generator-status');
+    const btn = document.getElementById('toggle-generator');
+    if (generatorRunning) {
+        dot.className = 'status-dot running';
+        btn.textContent = 'Durdur';
+    } else {
+        dot.className = 'status-dot stopped';
+        btn.textContent = 'Başlat';
+    }
+}
+
+function generateOne() {
+    fetch('/api/generate', { method: 'POST' })
+        .then(r => r.json())
+        .then(data => {
+            if (data.alert) {
+                showToast(`[${data.alert.severity}] ${data.alert.type} tespit edildi`);
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showToast('Normal log üretildi');
+            }
+        });
+}
+
+function showToast(msg) {
+    let toast = document.getElementById('toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'toast';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.className = 'toast show';
+    setTimeout(() => toast.className = 'toast', 3000);
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

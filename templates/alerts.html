@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Alertler — SOC Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Alert Listesi</h1>
+    <button class="btn btn-primary" onclick="generateOne()">+ Senaryo Üret</button>
+</div>
+
+<!-- Filtreler -->
+<div class="filters">
+    <div class="filter-group">
+        <label>Önem Derecesi:</label>
+        {% for sev in ['all', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] %}
+        <a href="?severity={{ sev }}&status={{ status_filter }}"
+           class="filter-btn {% if severity_filter == sev %}active{% endif %}">
+            {{ sev if sev != 'all' else 'Tümü' }}
+        </a>
+        {% endfor %}
+    </div>
+    <div class="filter-group">
+        <label>Durum:</label>
+        {% for st in ['all', 'open', 'closed'] %}
+        <a href="?severity={{ severity_filter }}&status={{ st }}"
+           class="filter-btn {% if status_filter == st %}active{% endif %}">
+            {{ {'all': 'Tümü', 'open': 'Açık', 'closed': 'Kapalı'}[st] }}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Alert Tablosu -->
+<div class="panel">
+    <table class="table table-full">
+        <thead>
+            <tr>
+                <th>Zaman</th>
+                <th>Tür</th>
+                <th>Önem</th>
+                <th>Kaynak IP</th>
+                <th>MITRE</th>
+                <th>Durum</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for alert in alerts %}
+            <tr class="alert-row {% if alert.status == 'closed' %}closed{% endif %}">
+                <td class="mono">{{ alert.timestamp[:19].replace('T', ' ') }}</td>
+                <td>
+                    <strong>{{ alert.type }}</strong>
+                    <div class="detail-text">{{ alert.details[:60] }}{% if alert.details|length > 60 %}…{% endif %}</div>
+                </td>
+                <td><span class="badge badge-{{ alert.severity|lower }}">{{ alert.severity }}</span></td>
+                <td class="mono">{{ alert.source_ip }}</td>
+                <td>
+                    <span class="mitre-tag" title="{{ alert.mitre_technique }}">{{ alert.mitre_id }}</span>
+                </td>
+                <td>
+                    <span class="status-text {{ alert.status }}">
+                        {{ 'Açık' if alert.status == 'open' else 'Kapalı' }}
+                    </span>
+                </td>
+                <td>
+                    {% if alert.status == 'open' %}
+                    <button class="btn btn-sm btn-danger"
+                            onclick="closeAlert('{{ alert.id }}', this)">Kapat</button>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="empty">Filtre kriterlerine uygun alert bulunamadı</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function closeAlert(alertId, btn) {
+    fetch(`/api/alerts/${alertId}/close`, { method: 'POST' })
+        .then(r => r.json())
+        .then(() => {
+            const row = btn.closest('tr');
+            row.classList.add('closed');
+            btn.remove();
+            row.querySelector('.status-text').textContent = 'Kapalı';
+            row.querySelector('.status-text').className = 'status-text closed';
+        });
+}
+</script>
+{% endblock %}

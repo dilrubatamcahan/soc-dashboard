@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Incident Ticketlar — SOC Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Incident Ticketlar</h1>
+    <small class="subtitle">CRITICAL ve HIGH alertler için otomatik oluşturulur</small>
+</div>
+
+<div class="panel">
+    <table class="table table-full">
+        <thead>
+            <tr>
+                <th>Ticket ID</th>
+                <th>Zaman</th>
+                <th>Olay Türü</th>
+                <th>Önem</th>
+                <th>Kaynak IP</th>
+                <th>Durum</th>
+                <th>GitHub</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for ticket in tickets %}
+            <tr class="{% if ticket.status == 'closed' %}closed{% endif %}">
+                <td class="mono"><strong>{{ ticket.ticket_id }}</strong></td>
+                <td class="mono">{{ ticket.created_at[:19].replace('T', ' ') }}</td>
+                <td>{{ ticket.alert_type }}</td>
+                <td><span class="badge badge-{{ ticket.severity|lower }}">{{ ticket.severity }}</span></td>
+                <td class="mono">{{ ticket.source_ip }}</td>
+                <td>
+                    <span class="status-text {{ ticket.status }}">
+                        {{ 'Açık' if ticket.status == 'open' else 'Kapalı' }}
+                    </span>
+                </td>
+                <td>
+                    {% if ticket.github_url %}
+                        <a href="{{ ticket.github_url }}" target="_blank" class="btn btn-sm">Issue →</a>
+                    {% else %}
+                        <span class="muted">Yerel</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="empty">Henüz ticket oluşturulmadı — senaryo üretince otomatik açılır</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="panel info-panel">
+    <h3>Otomatik Ticket Sistemi Nasıl Çalışır?</h3>
+    <div class="flow">
+        <div class="flow-step">
+            <div class="flow-icon">📋</div>
+            <div>Log üreteci güvenlik olayı simüle eder</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+            <div class="flow-icon">🔍</div>
+            <div>Tespit motoru 8 kural ile analiz eder</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+            <div class="flow-icon">🚨</div>
+            <div>CRITICAL/HIGH alert üretilir</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+            <div class="flow-icon">🎫</div>
+            <div>Otomatik incident ticket açılır</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+            <div class="flow-icon">🐙</div>
+            <div>GitHub Issues'a yüklenir (opsiyonel)</div>
+        </div>
+    </div>
+    <p class="muted">GitHub entegrasyonu için <code>GITHUB_TOKEN</code> ve <code>GITHUB_REPO</code> ortam değişkenlerini ayarlayın.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Hakkında — SOC Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Proje Hakkında</h1>
+</div>
+
+<div class="grid-2">
+    <div class="panel">
+        <h2>SOC Dashboard Nedir?</h2>
+        <p>
+            Bu proje, gerçek bir Güvenlik Operasyon Merkezi (SOC) ortamını simüle eden
+            Python tabanlı bir güvenlik analiz platformudur. Wazuh ve Splunk'ın yaptığı
+            işlemleri açık kaynak araçlarla gerçekleştirir.
+        </p>
+        <h3>Temel Bileşenler</h3>
+        <ul>
+            <li><strong>Log Üreteci:</strong> Gerçekçi syslog formatında güvenlik olayları simüle eder</li>
+            <li><strong>Tespit Motoru:</strong> 8 özel kural ile brute-force, port tarama, privilege escalation ve daha fazlasını tespit eder</li>
+            <li><strong>Otomatik Ticket:</strong> CRITICAL/HIGH alertlerde GitHub Issues'a otomatik incident ticket açar</li>
+            <li><strong>Dashboard:</strong> Gerçek zamanlı alert izleme ve istatistik görselleştirme</li>
+        </ul>
+    </div>
+
+    <div class="panel">
+        <h2>Wazuh vs Splunk Karşılaştırması</h2>
+        <table class="table">
+            <thead>
+                <tr><th>Özellik</th><th>Wazuh</th><th>Splunk</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Lisans</td><td>Açık kaynak (GPL)</td><td>Ticari (free tier sınırlı)</td></tr>
+                <tr><td>Kurulum</td><td>Orta-Zor</td><td>Kolay</td></tr>
+                <tr><td>Log Kaynakları</td><td>Agent tabanlı</td><td>Evrensel forwarder</td></tr>
+                <tr><td>Kural Dili</td><td>XML (decoder/rules)</td><td>SPL (arama dili)</td></tr>
+                <tr><td>Dashboard</td><td>Kibana entegrasyonu</td><td>Yerleşik, güçlü</td></tr>
+                <tr><td>MITRE Mapping</td><td>Yerleşik</td><td>Eklenti ile</td></tr>
+                <tr><td>Maliyet</td><td>Ücretsiz</td><td>500MB/gün ücretsiz</td></tr>
+                <tr><td>İdeal Senaryo</td><td>Endpoint güvenliği</td><td>Log analizi ve görselleştirme</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>Tespit Edilen Saldırı Türleri ve MITRE ATT&CK Eşlemesi</h2>
+    <table class="table table-full">
+        <thead>
+            <tr><th>Kural</th><th>MITRE ID</th><th>Teknik</th><th>Önem</th><th>Açıklama</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>SSH Brute Force</td>
+                <td><span class="mitre-tag">T1110</span></td>
+                <td>Brute Force</td>
+                <td><span class="badge badge-high">HIGH</span></td>
+                <td>5+ başarısız SSH giriş denemesi</td>
+            </tr>
+            <tr>
+                <td>Port Scan</td>
+                <td><span class="mitre-tag">T1046</span></td>
+                <td>Network Service Discovery</td>
+                <td><span class="badge badge-medium">MEDIUM</span></td>
+                <td>Birden fazla porta engellenen bağlantı</td>
+            </tr>
+            <tr>
+                <td>Privilege Escalation</td>
+                <td><span class="mitre-tag">T1078</span></td>
+                <td>Valid Accounts</td>
+                <td><span class="badge badge-critical">CRITICAL</span></td>
+                <td>Yetkisiz root shell açma girişimi</td>
+            </tr>
+            <tr>
+                <td>Data Exfiltration</td>
+                <td><span class="mitre-tag">T1041</span></td>
+                <td>Exfiltration Over C2</td>
+                <td><span class="badge badge-critical">CRITICAL</span></td>
+                <td>100MB+ anormal dış transfer</td>
+            </tr>
+            <tr>
+                <td>C2 Beacon</td>
+                <td><span class="mitre-tag">T1071</span></td>
+                <td>Application Layer Protocol</td>
+                <td><span class="badge badge-high">HIGH</span></td>
+                <td>Bilinen C2 portuna düzenli bağlantı</td>
+            </tr>
+            <tr>
+                <td>Suspicious Process</td>
+                <td><span class="mitre-tag">T1059</span></td>
+                <td>Command and Scripting Interpreter</td>
+                <td><span class="badge badge-high">HIGH</span></td>
+                <td>Şüpheli dosya indirme komutu</td>
+            </tr>
+            <tr>
+                <td>Root Login</td>
+                <td><span class="mitre-tag">T1078</span></td>
+                <td>Valid Accounts</td>
+                <td><span class="badge badge-high">HIGH</span></td>
+                <td>Root kullanıcısına uzaktan giriş</td>
+            </tr>
+            <tr>
+                <td>Failed Sudo</td>
+                <td><span class="mitre-tag">T1548</span></td>
+                <td>Abuse Elevation Control</td>
+                <td><span class="badge badge-low">LOW</span></td>
+                <td>Yetkisiz sudo komutu denemesi</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="panel">
+    <h2>Teknoloji Yığını</h2>
+    <div class="tech-grid">
+        <div class="tech-item"><strong>Python 3.10+</strong><br>Ana dil</div>
+        <div class="tech-item"><strong>Flask</strong><br>Web framework</div>
+        <div class="tech-item"><strong>GitHub Issues API</strong><br>Otomatik ticket</div>
+        <div class="tech-item"><strong>Syslog formatı</strong><br>Log standardı</div>
+        <div class="tech-item"><strong>MITRE ATT&CK</strong><br>Tehdit framework'ü</div>
+        <div class="tech-item"><strong>Regex</strong><br>Log pattern matching</div>
+    </div>
+</div>
+{% endblock %}
